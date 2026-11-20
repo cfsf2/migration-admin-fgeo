@@ -118,6 +118,72 @@
 }
 
 // ------------------------------------------------------------------
+// Campo de contraseña con botón para mostrar/ocultar.
+// El wrapper toma el margin del Input compartido (style.js) más el
+// margin-bottom de `.login_container_form input`, así el campo queda del
+// mismo ancho y con el mismo espacio que el de usuario. Los selectores van
+// con el wrapper para ganarle a `.login_container_form input/button`.
+// ------------------------------------------------------------------
+.login-password-wrapper {
+  position: relative;
+  margin: 7px 10% 12px;
+
+  .login-password-input {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding-right: 2.5em;
+    box-sizing: border-box;
+  }
+
+  .login-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.5em;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    // Blanco semitransparente, combina con el borde blanco del campo.
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 0;
+    cursor: pointer;
+
+    &:hover,
+    &:focus,
+    &:active {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      outline: none;
+    }
+
+    &:hover {
+      color: rgb(255, 255, 255);
+    }
+
+    svg {
+      font-size: 1rem;
+      color: inherit;
+      fill: currentColor;
+    }
+  }
+
+  // Con autocompletado del navegador el fondo es celeste y el texto negro.
+  .login-password-input:-webkit-autofill + .login-password-toggle {
+    color: rgba(0, 0, 0, 0.55);
+  }
+}
+
+// ------------------------------------------------------------------
 // Datos de contacto (panel desktop + bloque compacto mobile)
 // ------------------------------------------------------------------
 .flex-iconos {

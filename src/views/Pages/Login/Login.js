@@ -7,6 +7,8 @@ import logoWhite from "../../../assets/img/brand/nuevo-logo-negativo.png";
 import logoWhiteColegio from "../../../assets/images/logoColegioAniversarioBlanco.png";
 import { Input, Divider, Form2 } from "./style";
 import { Button } from "reactstrap";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import BotonWhatsapp from "../../../containers/DefaultLayout/BotonWhatsapp";
 import {
   LOGIN,
@@ -102,6 +104,7 @@ const Login = (props) => {
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [terminos, setTerminos] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
 
   const validateForm = () => {
     return userName.length > 0 && password.length > 0;
@@ -251,13 +254,35 @@ const Login = (props) => {
               placeholder="Usuario"
               autoComplete="username"
             />
-            <Input
-              type="password"
-              inputColor="white"
-              onChange={handleChangePassword}
-              placeholder="Contraseña"
-              autoComplete="current-password"
-            />
+            <div className="login-password-wrapper">
+              <Input
+                type={showPassword ? "text" : "password"}
+                inputColor="white"
+                className="login-password-input"
+                onChange={handleChangePassword}
+                placeholder="Contraseña"
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                className="login-password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                onMouseDown={(e) => e.preventDefault()}
+                aria-label={
+                  showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                }
+                title={
+                  showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                }
+                tabIndex={-1}
+              >
+                {showPassword ? (
+                  <VisibilityOffIcon fontSize="small" />
+                ) : (
+                  <VisibilityIcon fontSize="small" />
+                )}
+              </button>
+            </div>
             <div className="d-flex align-items-center justify-content-center flex-wrap my-2">
               <input
                 type="checkbox"
