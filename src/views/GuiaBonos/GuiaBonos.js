@@ -18,6 +18,22 @@ const GuiaBonos = () => {
     document.title = TITULO;
     let cancelado = false;
 
+    // Sin scroll ni margen propios en html/body mientras la página está montada:
+    // el único scroll es el de la guía dentro del iframe. Se restauran los
+    // valores inline previos al desmontar.
+    const html = document.documentElement;
+    const body = document.body;
+    const previo = {
+      htmlOverflow: html.style.overflow,
+      htmlMargin: html.style.margin,
+      bodyOverflow: body.style.overflow,
+      bodyMargin: body.style.margin,
+    };
+    html.style.overflow = "hidden";
+    html.style.margin = "0";
+    body.style.overflow = "hidden";
+    body.style.margin = "0";
+
     // Instancia propia de axios: no hereda los interceptores globales de App.js
     // (que mandan el token y, ante ciertos errores, redirigen al login).
     const api = axios.create({
@@ -53,6 +69,10 @@ const GuiaBonos = () => {
     return () => {
       cancelado = true;
       document.title = tituloAnterior;
+      html.style.overflow = previo.htmlOverflow;
+      html.style.margin = previo.htmlMargin;
+      body.style.overflow = previo.bodyOverflow;
+      body.style.margin = previo.bodyMargin;
     };
   }, []);
 
@@ -69,18 +89,28 @@ const GuiaBonos = () => {
   }
 
   return (
-    <iframe
-      title={TITULO}
-      src={src}
+    <div
       style={{
         position: "fixed",
         top: 0,
         left: 0,
-        width: "100vw",
-        height: "100vh",
-        border: 0,
+        right: 0,
+        bottom: 0,
+        margin: 0,
+        padding: 0,
       }}
-    />
+    >
+      <iframe
+        title={TITULO}
+        src={src}
+        style={{
+          display: "block",
+          width: "100%",
+          height: "100%",
+          border: 0,
+        }}
+      />
+    </div>
   );
 };
 
