@@ -253,8 +253,31 @@ class Dashboard extends Component {
       );
     };
 
+    // Guía de Bonos: última versión subida desde Banners Ecommerce (tipo "guia_bonos")
+    const guiaBonos = (this.props.publicidadesReducer.publicidades || []).find(
+      (p) =>
+        p.tipo === "guia_bonos" &&
+        (p.habilitado === true || p.habilitado === "s") &&
+        p.imagen
+    );
+    const botonesExtra = guiaBonos
+      ? [
+          {
+            to: "guia-bonos", // ruta pública interna #/guia-bonos
+            target: "_blank", // ButtonHome la abre en pestaña nueva
+            titulo: "GUIA BONOS Y PROGRAMAS DE DESCUENTOS",
+            subtitulo: <br />,
+            align: "left",
+            icono: require("../../assets/images/icons/6.png"),
+            md: 12,
+            order: 20, // justo debajo de TRANSFERS FARMACIAS (order 10)
+            isWrappedInLink: false,
+          },
+        ]
+      : [];
+
     const renderDashboardButtons = () => {
-      return dashboardButtons
+      return [...dashboardButtons, ...botonesExtra]
         .sort((a, b) => a.order - b.order)
         .map((button) => {
           const renderedButton = button.isWrappedInLink ? (
@@ -267,11 +290,11 @@ class Dashboard extends Component {
 
           return (
             <div
-              key={button.to}
+              key={button.to || button.href || button.order}
               className={
                 button.md === 6 ? "dashboard-btn-sm" : "dashboard-btn-lg"
               }
-              style={{ height: 50 }}
+              style={{ minHeight: 50 }}
             >
               {renderedButton}
             </div>

@@ -4,6 +4,7 @@ import axios from "axios";
 import { Button, Form, Input } from "reactstrap";
 import { ADD_UPDATE_IMAGE } from "../redux/actions/imageActions";
 import { UPDATE_FARMACIA } from "../redux/actions/farmaciaActions";
+import { ALERT } from "../redux/actions/alertActions";
 
 import {
   //wp_api,
@@ -32,7 +33,7 @@ class Uploader extends Component {
     const formData = new FormData();
     formData.append("file", this.state.imagen[0]);
     axios
-      .post(farmageo_api + "/imagenes/upload", formData, {
+      .post(farmageo_api + (this.props.endpoint || "/imagenes/upload"), formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -56,6 +57,14 @@ class Uploader extends Component {
       .catch((error) => {
         // handle your error
         console.log(error);
+        const status = error?.response?.status;
+        const mensaje =
+          status === 403
+            ? this.props.mensaje403 ||
+              "No tenés permiso para subir este archivo."
+            : error?.response?.data?.message ||
+              "No se pudo subir el archivo. Intentá de nuevo.";
+        ALERT("Error al subir", mensaje, "error", "OK", 10000);
       });
   };
 
@@ -79,6 +88,7 @@ class Uploader extends Component {
           width="100%"
           type="file"
           size="sm"
+          accept={this.props.accept}
           onChange={this.handleFileUpload}
         />
         <Button

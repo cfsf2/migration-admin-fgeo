@@ -102,6 +102,18 @@
   border-color: #2171a3;
 }
 
+/* El contenido de ButtonHome ocupa todo el ancho del botón (salvo el primero,
+   TRANSFERS FARMACIAS, que conserva su contenido centrado) para que el ícono y
+   los textos arranquen siempre en la misma posición. */
+.dashboard-btn-sm > div,
+.dashboard-btn-lg:not(:first-child) > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* el enlace ocupa todo el alto del botón (área de clic completa y contenido centrado) */
+  align-self: stretch;
+  display: flex;
+}
+
 @media (min-width: 1375px) {
   .dashboard-btn-sm {
     flex: 1 1 calc(50% - 10px); /* 50% menos el espacio del gap */
@@ -120,4 +132,12 @@
 
 .dashboard-btn-lg {
   width: 100%;
+}
+
+/* Ventanas angostas: los botones anchos usan el mismo 90% centrado que los chicos */
+@media (max-width: 1374px) {
+  .dashboard-btn-lg {
+    max-width: 90%;
+    margin: 10px auto;
+  }
 }

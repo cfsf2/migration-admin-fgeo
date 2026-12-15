@@ -59,6 +59,31 @@ class BannersEcommerce extends Component {
     });
   }
 
+  renderGuiaActual(imagen) {
+    if (!imagen) return <span>Todavía no se subió ninguna guía</span>;
+    const linkPublico =
+      window.location.origin + window.location.pathname + "#/guia-bonos";
+    return (
+      <>
+        <a
+          href={image_path_server + imagen}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver guía actual
+        </a>
+        <br />
+        <small>
+          Link para compartir:{" "}
+          <a href={linkPublico} target="_blank" rel="noopener noreferrer">
+            {linkPublico}
+          </a>{" "}
+          (muestra la última guía guardada si está habilitada)
+        </small>
+      </>
+    );
+  }
+
   render() {
     const { active } = this.state;
     return (
@@ -152,6 +177,20 @@ class BannersEcommerce extends Component {
                           >
                             Banner Admin Farmacia
                           </Col>
+                          <Col
+                            className={
+                              active === "guia_bonos"
+                                ? "btn btn-dark p2"
+                                : "btn p2"
+                            }
+                            onClick={() =>
+                              this.setState({
+                                active: "guia_bonos",
+                              })
+                            }
+                          >
+                            Guía de Bonos
+                          </Col>
                         </Row>
                       </CardHeader>
                       <CardBody>
@@ -180,28 +219,34 @@ class BannersEcommerce extends Component {
                                         </p>
                                       </Col>
                                     </Row>
-                                    <Row>
-                                      <Col xs="12" md="12">
-                                        Link:{" "}
-                                        <a
-                                          href={p.link}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                        >
-                                          {p.link}
-                                        </a>
-                                      </Col>
-                                    </Row>
+                                    {p.tipo !== "guia_bonos" && (
+                                      <Row>
+                                        <Col xs="12" md="12">
+                                          Link:{" "}
+                                          <a
+                                            href={p.link}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                          >
+                                            {p.link}
+                                          </a>
+                                        </Col>
+                                      </Row>
+                                    )}
                                     <Row style={{ marginTop: 10 }}>
                                       <Col xs="12" md="6">
-                                        <CardImg
-                                          src={
-                                            p.imagen !== null
-                                              ? image_path_server + p.imagen
-                                              : null
-                                          }
-                                          style={{ width: "100%" }}
-                                        />
+                                        {p.tipo === "guia_bonos" ? (
+                                          this.renderGuiaActual(p.imagen)
+                                        ) : (
+                                          <CardImg
+                                            src={
+                                              p.imagen !== null
+                                                ? image_path_server + p.imagen
+                                                : null
+                                            }
+                                            style={{ width: "100%" }}
+                                          />
+                                        )}
                                       </Col>
                                       <Col align="center" xs="12" md="6">
                                         <Button
@@ -272,41 +317,73 @@ class BannersEcommerce extends Component {
                                     </Row>
                                   </FormGroup>
                                   <hr />
-                                  <FormGroup>
-                                    <Row>
-                                      <Col>
-                                        <Label htmlFor="link">Link</Label>
-                                        <Input
-                                          type="text"
-                                          id="link"
-                                          name="link"
-                                          onChange={this.handleInputChange}
-                                          value={this.state.publicidad.link}
-                                        />
-                                      </Col>
-                                    </Row>
-                                  </FormGroup>
+                                  {this.state.publicidad.tipo !==
+                                    "guia_bonos" && (
+                                    <FormGroup>
+                                      <Row>
+                                        <Col>
+                                          <Label htmlFor="link">Link</Label>
+                                          <Input
+                                            type="text"
+                                            id="link"
+                                            name="link"
+                                            onChange={this.handleInputChange}
+                                            value={this.state.publicidad.link}
+                                          />
+                                        </Col>
+                                      </Row>
+                                    </FormGroup>
+                                  )}
                                   <FormGroup>
                                     <Row>
                                       <Col>
                                         <p>
                                           <b>Imagen</b>
                                         </p>
-                                        <CardImg
-                                          src={
-                                            this.state.publicidad.imagen !==
-                                            null
-                                              ? image_path_server +
+                                        {this.state.publicidad.tipo ===
+                                        "guia_bonos" ? (
+                                          <>
+                                            <p>
+                                              {this.renderGuiaActual(
                                                 this.state.publicidad.imagen
-                                              : null
-                                          }
-                                        />
-                                        <Uploader
-                                          handleEditImagen={
-                                            this.handleEditImagen
-                                          }
-                                          isPerfil={false}
-                                        />
+                                              )}
+                                            </p>
+                                            <Uploader
+                                              handleEditImagen={
+                                                this.handleEditImagen
+                                              }
+                                              isPerfil={false}
+                                              endpoint="/imagenes/upload-html"
+                                              accept=".html,.htm"
+                                              mensaje403="No tenés permiso para subir la guía (PUBLICIDADES_UPDATE)"
+                                            />
+                                            <small className="text-muted">
+                                              1) Elegí el archivo, 2) apretá
+                                              'Subir imagen seleccionada!' y
+                                              esperá el link nuevo, 3) recién
+                                              ahí 'Guardar Cambios'.
+                                            </small>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <CardImg
+                                              src={
+                                                this.state.publicidad
+                                                  .imagen !== null
+                                                  ? image_path_server +
+                                                    this.state.publicidad
+                                                      .imagen
+                                                  : null
+                                              }
+                                            />
+                                            <Uploader
+                                              handleEditImagen={
+                                                this.handleEditImagen
+                                              }
+                                              isPerfil={false}
+                                            />
+                                          </>
+                                        )}
                                       </Col>
                                     </Row>
                                   </FormGroup>

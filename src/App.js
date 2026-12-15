@@ -131,6 +131,7 @@ const Register = React.lazy(() => import("./views/Pages/Register"));
 const Page404 = React.lazy(() => import("./views/Pages/Page404"));
 const Page500 = React.lazy(() => import("./views/Pages/Page500"));
 const Evento = React.lazy(() => import("./views/Evento/Evento"));
+const GuiaBonos = React.lazy(() => import("./views/GuiaBonos/GuiaBonos"));
 
 function App() {
   return (
@@ -159,6 +160,12 @@ function App() {
             render={() => <Terminos />}
           />
           <Route exact path="/Evento" name="Evento" render={() => <Evento />} />
+          <Route
+            exact
+            path="/guia-bonos"
+            name="Guía de Bonos"
+            render={() => <GuiaBonos />}
+          />
           <Route
             exact
             path="/public/:pantalla"
