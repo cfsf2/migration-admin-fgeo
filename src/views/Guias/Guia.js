@@ -1,21 +1,33 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { farmageo_api, image_path_server } from "../../config";
-
-const TITULO = "Guía de Bonos y Programas de Descuento";
+import { guiaPorSlug } from "./guias.config";
 
 /**
- * Página pública (sin login, fuera del DefaultLayout) que muestra la última
- * "Guía de Bonos" subida desde Banners Ecommerce, a pantalla completa.
- * Ruta: #/guia-bonos
+ * Página pública (sin login, fuera del DefaultLayout) que muestra, a pantalla
+ * completa, la última guía HTML subida desde Banners Ecommerce para el slug.
+ * Rutas: #/guia/:slug y #/guia-bonos (slug "bonos").
+ * El slug llega por prop o por la ruta (match.params.slug).
  */
-const GuiaBonos = () => {
+const Guia = ({ slug: slugProp, match }) => {
+  const slug = slugProp || match?.params?.slug;
+  const guiaConfig = guiaPorSlug(slug);
+
   const [estado, setEstado] = useState("cargando"); // cargando | ok | error
   const [src, setSrc] = useState(null);
 
   useEffect(() => {
+    // Slug desconocido: no hay nada que consultar.
+    if (!guiaConfig) {
+      setEstado("error");
+      return undefined;
+    }
+
+    setEstado("cargando");
+    setSrc(null);
+
     const tituloAnterior = document.title;
-    document.title = TITULO;
+    document.title = guiaConfig.tituloPagina;
     let cancelado = false;
 
     // Sin scroll ni margen propios en html/body mientras la página está montada:
@@ -51,7 +63,7 @@ const GuiaBonos = () => {
         // La API devuelve las más nuevas primero: find() toma la última subida.
         const guia = filas.find(
           (p) =>
-            p.tipo === "guia_bonos" &&
+            p.tipo === guiaConfig.tipo &&
             (p.habilitado === true || p.habilitado === "s") &&
             p.imagen
         );
@@ -74,13 +86,13 @@ const GuiaBonos = () => {
       body.style.overflow = previo.bodyOverflow;
       body.style.margin = previo.bodyMargin;
     };
-  }, []);
+  }, [guiaConfig]);
 
   if (estado === "cargando") {
     return <div style={{ padding: 30, textAlign: "center" }}>Cargando guía…</div>;
   }
 
-  if (estado === "error") {
+  if (estado === "error" || !guiaConfig) {
     return (
       <div style={{ padding: 30, textAlign: "center" }}>
         La guía no está disponible en este momento
@@ -101,7 +113,7 @@ const GuiaBonos = () => {
       }}
     >
       <iframe
-        title={TITULO}
+        title={guiaConfig.tituloPagina}
         src={src}
         style={{
           display: "block",
@@ -114,4 +126,4 @@ const GuiaBonos = () => {
   );
 };
 
-export default GuiaBonos;
+export default Guia;

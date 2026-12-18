@@ -22,6 +22,7 @@ import {
 import Uploader from "../../../components/Uploader";
 import { image_path_server } from "../../../config";
 import { Checkbox } from "@material-ui/core";
+import { guias, guiaPorTipo, esTipoGuia } from "../../Guias/guias.config";
 
 class BannersEcommerce extends Component {
   constructor(props) {
@@ -59,10 +60,13 @@ class BannersEcommerce extends Component {
     });
   }
 
-  renderGuiaActual(imagen) {
+  renderGuiaActual(imagen, guia) {
     if (!imagen) return <span>Todavía no se subió ninguna guía</span>;
     const linkPublico =
-      window.location.origin + window.location.pathname + "#/guia-bonos";
+      window.location.origin +
+      window.location.pathname +
+      "#/guia/" +
+      guia.slug;
     return (
       <>
         <a
@@ -177,20 +181,24 @@ class BannersEcommerce extends Component {
                           >
                             Banner Admin Farmacia
                           </Col>
-                          <Col
-                            className={
-                              active === "guia_bonos"
-                                ? "btn btn-dark p2"
-                                : "btn p2"
-                            }
-                            onClick={() =>
-                              this.setState({
-                                active: "guia_bonos",
-                              })
-                            }
-                          >
-                            Guía de Bonos
-                          </Col>
+                          {guias.map((g) => (
+                            <Col
+                              key={g.tipo}
+                              className={
+                                active === g.tipo
+                                  ? "btn btn-dark p2"
+                                  : "btn p2"
+                              }
+                              style={{ whiteSpace: "normal", minWidth: 110 }}
+                              onClick={() =>
+                                this.setState({
+                                  active: g.tipo,
+                                })
+                              }
+                            >
+                              {g.tabAdmin}
+                            </Col>
+                          ))}
                         </Row>
                       </CardHeader>
                       <CardBody>
@@ -219,7 +227,7 @@ class BannersEcommerce extends Component {
                                         </p>
                                       </Col>
                                     </Row>
-                                    {p.tipo !== "guia_bonos" && (
+                                    {!esTipoGuia(p.tipo) && (
                                       <Row>
                                         <Col xs="12" md="12">
                                           Link:{" "}
@@ -235,8 +243,11 @@ class BannersEcommerce extends Component {
                                     )}
                                     <Row style={{ marginTop: 10 }}>
                                       <Col xs="12" md="6">
-                                        {p.tipo === "guia_bonos" ? (
-                                          this.renderGuiaActual(p.imagen)
+                                        {esTipoGuia(p.tipo) ? (
+                                          this.renderGuiaActual(
+                                            p.imagen,
+                                            guiaPorTipo(p.tipo)
+                                          )
                                         ) : (
                                           <CardImg
                                             src={
@@ -317,8 +328,7 @@ class BannersEcommerce extends Component {
                                     </Row>
                                   </FormGroup>
                                   <hr />
-                                  {this.state.publicidad.tipo !==
-                                    "guia_bonos" && (
+                                  {!esTipoGuia(this.state.publicidad.tipo) && (
                                     <FormGroup>
                                       <Row>
                                         <Col>
@@ -340,12 +350,16 @@ class BannersEcommerce extends Component {
                                         <p>
                                           <b>Imagen</b>
                                         </p>
-                                        {this.state.publicidad.tipo ===
-                                        "guia_bonos" ? (
+                                        {esTipoGuia(
+                                          this.state.publicidad.tipo
+                                        ) ? (
                                           <>
                                             <p>
                                               {this.renderGuiaActual(
-                                                this.state.publicidad.imagen
+                                                this.state.publicidad.imagen,
+                                                guiaPorTipo(
+                                                  this.state.publicidad.tipo
+                                                )
                                               )}
                                             </p>
                                             <Uploader
@@ -353,7 +367,10 @@ class BannersEcommerce extends Component {
                                                 this.handleEditImagen
                                               }
                                               isPerfil={false}
-                                              endpoint="/imagenes/upload-html"
+                                              endpoint={
+                                                "/imagenes/upload-html?tipo=" +
+                                                this.state.publicidad.tipo
+                                              }
                                               accept=".html,.htm"
                                               mensaje403="No tenés permiso para subir la guía (PUBLICIDADES_UPDATE)"
                                             />

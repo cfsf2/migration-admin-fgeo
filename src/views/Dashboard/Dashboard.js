@@ -23,6 +23,7 @@ import MisVentas from "./components/MisVentas";
 import VentaOnlineSelect from "./components/VentaOnlineSelect";
 import Novedades from "./components/Novedades";
 import { image_path_server } from "../../config";
+import { guias } from "../Guias/guias.config";
 
 import EsLink from "./components/EsLink";
 
@@ -253,28 +254,29 @@ class Dashboard extends Component {
       );
     };
 
-    // Guía de Bonos: última versión subida desde Banners Ecommerce (tipo "guia_bonos")
-    const guiaBonos = (this.props.publicidadesReducer.publicidades || []).find(
-      (p) =>
-        p.tipo === "guia_bonos" &&
-        (p.habilitado === true || p.habilitado === "s") &&
-        p.imagen
-    );
-    const botonesExtra = guiaBonos
-      ? [
-          {
-            to: "guia-bonos", // ruta pública interna #/guia-bonos
-            target: "_blank", // ButtonHome la abre en pestaña nueva
-            titulo: "GUIA BONOS Y PROGRAMAS DE DESCUENTOS",
-            subtitulo: <br />,
-            align: "left",
-            icono: require("../../assets/images/icons/6.png"),
-            md: 12,
-            order: 20, // justo debajo de TRANSFERS FARMACIAS (order 10)
-            isWrappedInLink: false,
-          },
-        ]
-      : [];
+    // Guías HTML (ver views/Guias/guias.config.js): un botón por cada guía que
+    // tenga una fila habilitada con imagen en las publicidades.
+    const publicidades = this.props.publicidadesReducer.publicidades || [];
+    const botonesExtra = guias
+      .filter((g) =>
+        publicidades.some(
+          (p) =>
+            p.tipo === g.tipo &&
+            (p.habilitado === true || p.habilitado === "s") &&
+            p.imagen
+        )
+      )
+      .map((g) => ({
+        to: "guia/" + g.slug, // ruta pública interna #/guia/<slug>
+        target: "_blank", // ButtonHome la abre en pestaña nueva
+        titulo: g.tituloBoton,
+        subtitulo: <br />,
+        align: "left",
+        icono: g.icono,
+        md: 12,
+        order: g.order,
+        isWrappedInLink: false,
+      }));
 
     const renderDashboardButtons = () => {
       return [...dashboardButtons, ...botonesExtra]
